@@ -1,0 +1,67 @@
+{
+  "source": "https://github.com/4rtur1t0/Intro2AI/blob/main/practice_qlearning_2/qlearning_2_partB/plot_results_html.py",
+  "baseline": null,
+  "window_episodes": 50,
+  "runs": [
+    {
+      "path": "/home/fernando/Documentos/franka-kitchen-rl/sac/results/sac_review_microwave_grip_shaping_seed43_20261214_185420_481139",
+      "config": {
+        "algorithm": "sac",
+        "seed": 43,
+        "device": "auto",
+        "torch_threads": 1,
+        "total_steps": 500000,
+        "max_episode_steps": 300,
+        "start_steps": 1000,
+        "learning_starts": 1000,
+        "batch_size": 256,
+        "buffer_capacity": 200000,
+        "eval_every": 10000,
+        "loss_log_every": 100,
+        "validation_seeds": [
+          10001,
+          10002,
+          10003,
+          10004,
+          10005
+        ],
+        "test_seeds": [
+          20001,
+          20002,
+          20003,
+          20004,
+          20005,
+          20006,
+          20007,
+          20008,
+          20009,
+          20010
+        ],
+        "experiment": "microwave_grip",
+        "shaping": {
+          "enabled": true,
+          "distance_weight": 0.18,
+          "opening_weight": 0.3,
+          "distance_scale": 0.4,
+          "grasp_enabled": true,
+          "alignment_weight": 0.18,
+          "contact_weight": 0.06,
+          "pull_weight": 0.3
+        },
+        "sac": {
+          "hidden_dim": 256,
+          "actor_lr": 5e-05,
+          "critic_lr": 0.0001,
+          "gamma": 0.99,
+          "tau": 0.005,
+          "initial_alpha": 0.01,
+          "alpha_lr": 0.0003,
+          "target_entropy": -9.0
+        }
+      },
+      "last_step": 500000,
+      "status": "completed"
+    }
+  ],
+  "aggregation": "exact intersection; sample std across training seeds; no test data"
+}

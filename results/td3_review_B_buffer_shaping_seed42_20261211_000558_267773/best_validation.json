@@ -1,0 +1,18 @@
+{
+  "training_step": 80000,
+  "stats": {
+    "mean_return": 0.0,
+    "std_return": 0.0,
+    "success_rate": 0.0,
+    "episodes": 5,
+    "mean_min_distance_m": 0.4246042362333838,
+    "mean_max_opening_progress": 4.5194326059316836e-10
+  },
+  "selection_order": [
+    "success_rate",
+    "mean_return",
+    "mean_max_opening_progress",
+    "-mean_min_distance_m"
+  ],
+  "note": "Los desempates geométricos no equivalen a resolver la tarea."
+}

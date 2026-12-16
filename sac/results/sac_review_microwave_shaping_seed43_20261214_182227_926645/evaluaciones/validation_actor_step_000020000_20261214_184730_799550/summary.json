@@ -1,0 +1,22 @@
+{
+  "algorithm": "sac",
+  "checkpoint": "/home/fernando/Documentos/franka-kitchen-rl/sac/results/sac_review_microwave_shaping_seed43_20261214_182227_926645/checkpoints/actor_step_000020000.pt",
+  "sha256": "b1f5062909fe3795ee8d52925386d4187918ebf12568e0385100982c457f7df6",
+  "split": "validation",
+  "seeds": [
+    10001,
+    10002,
+    10003,
+    10004,
+    10005
+  ],
+  "stats": {
+    "mean_return": 0.0,
+    "std_return": 0.0,
+    "success_rate": 0.0,
+    "episodes": 5,
+    "bilateral_contact_episode_rate": 1.0,
+    "mean_min_distance_m": 0.0436793473429939,
+    "mean_max_opening_progress": 0.2728511979184617
+  }
+}

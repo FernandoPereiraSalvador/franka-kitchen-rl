@@ -1,12 +1,6 @@
-"""TD3 para FrankaKitchen: acciones continuas limitadas a [-1, 1].
+"""TD3 para FrankaKitchen con acciones continuas en [-1, 1].
 
-Necesita networks.py (Actor y Critic) y el ReplayBuffer de nuestro proyecto.
-Este archivo implementa el aprendizaje; el bucle con la cocina irá en train.py.
-
-Referencias para estudiar y citar en la memoria:
-  Fujimoto, van Hoof y Meger (2018), Addressing Function Approximation Error
-  in Actor-Critic Methods. https://arxiv.org/abs/1802.09477
-  https://spinningup.openai.com/en/latest/algorithms/td3.html
+Fujimoto, van Hoof y Meger (2018). https://arxiv.org/abs/1802.09477
 """
 
 import copy
@@ -59,12 +53,10 @@ class TD3:
         self.policy_delay = policy_delay
         self.total_updates = 0
 
-        # Redes que aprenden: un actor y dos críticos independientes.
         self.actor = Actor(state_dim, action_dim, hidden_dim).to(self.device)
         self.critic_1 = Critic(state_dim, action_dim, hidden_dim).to(self.device)
         self.critic_2 = Critic(state_dim, action_dim, hidden_dim).to(self.device)
 
-        # Redes objetivo: inicialmente son copias exactas de las anteriores.
         self.actor_target = copy.deepcopy(self.actor)
         self.critic_1_target = copy.deepcopy(self.critic_1)
         self.critic_2_target = copy.deepcopy(self.critic_2)
@@ -96,7 +88,7 @@ class TD3:
         with torch.no_grad():
             action = self.actor(state_tensor).cpu().numpy()[0]
 
-        # Ruido para explorar al interactuar con la cocina durante entrenamiento.
+        # Ruido
         if exploration_noise > 0:
             action = action + self.rng.normal(
                 0.0, exploration_noise, size=self.action_dim
@@ -104,17 +96,12 @@ class TD3:
         return np.clip(action, -1.0, 1.0).astype(np.float32)
 
     def train(self, replay_buffer, batch_size=256):
-        """Realiza UNA actualización con un lote; no ejecuta episodios.
-
-        Devuelve None si faltan experiencias. En otro caso devuelve las pérdidas.
-        actor_loss es None en los pasos donde el actor no se actualiza.
-        """
         if batch_size < 1:
             raise ValueError("batch_size debe ser positivo.")
         if len(replay_buffer) < batch_size:
             return None
 
-        states, actions, rewards, next_states, terminated, truncated = (
+        states, actions, rewards, next_states, terminated, _ = (
             replay_buffer.sample(batch_size)
         )
         states, actions, rewards, next_states, terminated = [
@@ -139,7 +126,6 @@ class TD3:
 
             # Si se completó la tarea, no hay retorno futuro.
             # Un truncamiento por límite de pasos NO elimina ese retorno.
-            # train.py deberá reiniciar el episodio en ambos casos.
             target_q = rewards + self.gamma * (1.0 - terminated) * next_q
 
         # 2. Ambos críticos aprenden a aproximar el mismo objetivo.
@@ -156,8 +142,6 @@ class TD3:
         actor_loss_value = None
         # 3. Actualizar el actor con menos frecuencia que los críticos.
         if self.total_updates % self.policy_delay == 0:
-            # Mantener fijos los pesos del crítico, pero permitir que el
-            # gradiente atraviese su entrada para llegar al actor.
             self.critic_1.requires_grad_(False)
             actor_loss = -self.critic_1(states, self.actor(states)).mean()
             self.actor_optimizer.zero_grad(set_to_none=True)
@@ -200,26 +184,3 @@ class TD3:
         weights = torch.load(filename, map_location=self.device, weights_only=True)
         self.actor.load_state_dict(weights)
         self.actor_target.load_state_dict(weights)
-
-
-if __name__ == "__main__":
-    from replay_buffer import ReplayBuffer
-
-    # Prueba de funcionamiento con datos ficticios: no entrena en la cocina.
-    agent = TD3(state_dim=59, action_dim=9, hidden_dim=64, device="cpu")
-    buffer = ReplayBuffer(capacity=100, seed=42)
-    rng = np.random.default_rng(42)
-    for i in range(64):
-        buffer.push(
-            rng.normal(size=59),
-            rng.uniform(-1, 1, size=9),
-            float(i % 10 == 0),
-            rng.normal(size=59),
-            i % 10 == 0,
-            i % 10 == 1,
-        )
-
-    print("Dimensión de la acción:", agent.select_action(np.zeros(59)).shape)
-    print("Actualización 1:", agent.train(buffer, batch_size=32))
-    print("Actualización 2:", agent.train(buffer, batch_size=32))
-    print("Prueba terminada. La cocina se conectará desde train.py.")

@@ -36,10 +36,8 @@ class GaussianActor(nn.Module):
     def sample(self, state):
         mean, log_std = self(state)
         distribution = Normal(mean, log_std.exp())
-        # rsample permite derivar la pérdida del actor a través de la acción.
         u = distribution.rsample()
         action = torch.tanh(u)
-        # Corrección por tanh en forma estable, incluso para acciones cercanas a ±1.
         log_jacobian = 2 * (math.log(2) - u - F.softplus(-2 * u))
         log_prob = (distribution.log_prob(u) - log_jacobian).sum(dim=-1, keepdim=True)
         return action, log_prob
@@ -70,7 +68,6 @@ class SAC:
         parameters = list(self.critic_1.parameters()) + list(self.critic_2.parameters())
         self.critic_optimizer = torch.optim.Adam(parameters, lr=critic_lr)
 
-        # Optimizamos log(alpha) para mantener positiva la temperatura.
         self.target_entropy = -float(action_dim) if target_entropy is None else float(target_entropy)
         if not math.isfinite(self.target_entropy):
             raise ValueError("La entropía objetivo debe ser finita.")
@@ -83,7 +80,6 @@ class SAC:
         if state.shape != (self.state_dim,):
             raise ValueError(f"Se esperaba un estado de dimensión {self.state_dim}.")
         mean, log_std = self.actor(state.unsqueeze(0))
-        # En validación y test usamos siempre la media antes de aplicar tanh.
         u = Normal(mean, log_std.exp()).sample() if explore else mean
         return torch.tanh(u)[0].cpu().numpy()
 

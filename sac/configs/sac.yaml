@@ -1,5 +1,5 @@
 algorithm: sac
-seed: 42
+seed: 43
 device: auto
 torch_threads: 1
 total_steps: 500000
@@ -27,19 +27,21 @@ test_seeds:
 - 20008
 - 20009
 - 20010
-experiment: microwave
+experiment: microwave_grip
 shaping:
   enabled: true
-  distance_weight: 1.0
-  opening_weight: 2.0
+  distance_weight: 0.18
+  opening_weight: 0.3
   distance_scale: 0.4
   grasp_enabled: true
-  alignment_weight: 0.5
+  alignment_weight: 0.18
+  contact_weight: 0.06
+  pull_weight: 0.3
 sac:
   hidden_dim: 256
-  actor_lr: 0.0001
-  critic_lr: 0.0003
-  gamma: 0.995
+  actor_lr: 5.0e-05
+  critic_lr: 0.0001
+  gamma: 0.99
   tau: 0.005
   initial_alpha: 0.01
   alpha_lr: 0.0003

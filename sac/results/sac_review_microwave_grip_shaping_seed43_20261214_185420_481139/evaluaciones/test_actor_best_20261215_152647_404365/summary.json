@@ -1,0 +1,27 @@
+{
+  "algorithm": "sac",
+  "checkpoint": "/home/fernando/Documentos/franka-kitchen-rl/sac/results/sac_review_microwave_grip_shaping_seed43_20261214_185420_481139/actor_best.pt",
+  "sha256": "e19927b8094a934ee8bc0fc43dc7c0b8b96a8b51dc7292a7e904e989043d025c",
+  "split": "test",
+  "seeds": [
+    20001,
+    20002,
+    20003,
+    20004,
+    20005,
+    20006,
+    20007,
+    20008,
+    20009,
+    20010
+  ],
+  "stats": {
+    "mean_return": 1.0,
+    "std_return": 0.0,
+    "success_rate": 1.0,
+    "episodes": 10,
+    "bilateral_contact_episode_rate": 0.0,
+    "mean_min_distance_m": 0.054652704851822685,
+    "mean_max_opening_progress": 0.710958048448969
+  }
+}

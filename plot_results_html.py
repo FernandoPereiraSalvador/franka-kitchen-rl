@@ -34,7 +34,6 @@ hiperparámetros con >=5 valores cada uno, ni la comparación con SAC y baseline
 import argparse
 import csv
 import glob
-import html
 import json
 from datetime import datetime
 from pathlib import Path
@@ -64,7 +63,6 @@ def std(values):
 
 
 def signature(config):
-    # No combinar silenciosamente recompensas, presupuestos o parámetros distintos.
     return json.dumps({k: v for k, v in config.items() if k not in ('seed', 'experiment')},
                       sort_keys=True)
 
@@ -104,7 +102,6 @@ def load_run(path):
         }
     if not validation:
         raise ValueError(f'{path}: no hay evaluaciones completas de validación.')
-    # Misma regla del entrenador corregido; no interviene el test.
     best = max(validation, key=lambda step: (
         validation[step]['success'], validation[step]['return'],
         round(validation[step]['opening'], 4), -round(validation[step]['distance'], 4)))
@@ -131,7 +128,6 @@ def choose_runs(args):
         paths = sorted(set(p.resolve() for p in paths))
         runs = [load_run(p) for p in paths]
     else:
-        # Solo carpetas directas con resultados completos; no subcarpetas de test.
         paths = [p for p in args.results.iterdir() if p.is_dir()
                  and all((p / f).is_file() for f in ('config.yaml', 'train.csv', 'evaluation.csv'))]
         if not paths:
@@ -146,7 +142,6 @@ def choose_runs(args):
             candidates.append((p, c))
         if not candidates:
             raise ValueError('No hay ejecuciones que coincidan con las semillas y presupuesto solicitados.')
-        # Los nombres de nuestras ejecuciones terminan en fecha_hora_microsegundos.
         candidates.sort(key=lambda pc: pc[0].name.rsplit('_', 3)[-3:])
         reference = signature(candidates[-1][1])
         seeds = args.seeds or [candidates[-1][1]['seed']]
@@ -158,7 +153,7 @@ def choose_runs(args):
             if len(matches) > 1:
                 print(f'AVISO: varias ejecuciones para semilla {seed}; se usa la última, no la mejor.')
             runs.append(load_run(matches[-1]))
-    if len({r['seed'] for r in runs}) != len(runs):
+    if len({int(r['seed']) for r in runs}) != len(runs):
         raise ValueError('Hay semillas de entrenamiento repetidas. Selecciona una ejecución por semilla.')
     if len({signature(r['config']) for r in runs}) != 1:
         raise ValueError('Las configuraciones difieren: no se pueden tratar como repeticiones por semilla.')
@@ -223,7 +218,6 @@ def build_results_graph(fig, runs, window):
             fig.add_trace(go.Scatter(x=x, y=[v[t][key] for t in x], mode='lines+markers',
                                     name=name, legendgroup=name, showlegend=(row == 3),
                                     line=dict(color=color, width=1.5)), row=row, col=1)
-        # El punto seleccionado está en la curva real, no en una envolvente de máximos.
         fig.add_trace(go.Scatter(x=[run['best']], y=[v[run['best']]['success']],
                                 mode='markers', marker=dict(color=color, size=13, symbol='star'),
                                 name=f'{name} · seleccionado por val.', legendgroup=name), row=4, col=1)
@@ -294,26 +288,10 @@ def build_results_html():
     output = args.results / 'graficas' / f'td3_{stamp}'
     output.mkdir(parents=True, exist_ok=False)
     html_path = output / 'td3_resultados.html'
-    note = (f'<h2>Lectura de las gráficas</h2><p>n = {len(runs)} semillas de entrenamiento. '
-            f'Entrenamiento: media móvil de hasta {args.window} episodios completos, '
-            'situada en el paso de finalización del último episodio de cada ventana. '
-            'Validación: media de los episodios de evaluación de cada modelo en cada paso. '
-            'La línea negra y la banda, si hay varias semillas, son la media y ±1 desviación '
-            'típica muestral ENTRE entrenamientos, solo en pasos comunes. No es un intervalo '
-            'de confianza; la banda puede exceder los límites de la métrica. Con una semilla '
-            'no se dibuja banda. No se usa la recompensa de shaping para comparar rendimiento. '
-            'No se muestran resultados de test ni se utilizan para seleccionar modelos.</p>'
-            '<p>Las estrellas indican la selección reconstruida con la regla corregida del '
-            'entrenador: éxito, retorno, progreso redondeado y distancia. No modifican archivos '
-            'de modelos. Para ejecuciones antiguas con otra regla, la estrella puede diferir de actor_best.pt.</p>'
-            f'<p>Adaptado del <a href="{SOURCE}">script del profesor</a>. '
-            'Este informe cubre curvas por semillas; no sustituye el barrido, el baseline ni SAC.</p>'
-            '<ul>'+''.join(f'<li>{html.escape(str(r["path"]))}</li>' for r in runs)+'</ul>')
     document = fig.to_html(full_html=True, include_plotlyjs=True,
                            config={'responsive': True, 'toImageButtonOptions':
                                    {'format': 'svg', 'filename': 'td3_resultados', 'scale': 1}})
-    html_path.write_text(document.replace('</body>', note+'</body>'), encoding='utf-8')
-    # Tabla y agregados exportables, sin tocar los CSV originales.
+    html_path.write_text(document, encoding='utf-8')
     write_csv(output/'tabla_validacion.csv', [dict(zip(headers, row)) for row in table_rows], headers)
     write_csv(output/'curvas_validacion.csv', aggregate,
               ['training_step', 'n_seeds', 'mean_return', 'std_return', 'mean_success', 'std_success'])

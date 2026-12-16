@@ -36,7 +36,6 @@ class MicrowaveRewardWrapper(gym.Wrapper):
         self.grip_mode = bool(contact_weight or pull_weight)
         self.previous_potential = None
 
-        # Usamos una copia para medir la geometría sin alterar la simulación.
         self.model = self.unwrapped.model
         self.geometry = mujoco.MjData(self.model)
         self.ee_id = self.model.site("end_effector").id
@@ -48,7 +47,6 @@ class MicrowaveRewardWrapper(gym.Wrapper):
         self._setup_grasp_geometry()
 
     def _setup_grasp_geometry(self):
-        # Las cápsulas son las superficies de contacto de la pinza y la manilla.
         m = self.model
         self.fingers = []
         self.pads = []
@@ -82,7 +80,6 @@ class MicrowaveRewardWrapper(gym.Wrapper):
         handle = g.geom_xpos[self.handle]
         axis = g.geom_xmat[self.handle].reshape(3, 3)[:, 2]
 
-        # Punto más próximo en el 80 % central de la manilla, lejos de los soportes.
         limit = 0.8 * self.model.geom_size[self.handle, 1]
         target = handle + np.clip(np.dot(centre - handle, axis), -limit, limit) * axis
         distance = float(np.linalg.norm(centre - target))
@@ -119,7 +116,6 @@ class MicrowaveRewardWrapper(gym.Wrapper):
                 if finger in ids:
                     normals[side].append(normal)
         bilateral = bool(normals[0] and normals[1])
-        # Producto escalar menor que -0.5 equivale a más de 120 grados.
         opposed = any(np.dot(l, r) < -0.5 for l in normals[0] for r in normals[1])
         return int(bilateral), bool(opposed)
 
@@ -140,7 +136,6 @@ class MicrowaveRewardWrapper(gym.Wrapper):
                          + self.opening_weight * progress
                          + self.contact_weight * grasp)
         else:
-            # Compatibilidad con los YAML de las ejecuciones anteriores.
             potential = (-self.distance_weight * np.tanh(distance / self.distance_scale)
                          - self.opening_weight * np.tanh(error)
                          + self.alignment_weight * grip)
@@ -166,10 +161,7 @@ class MicrowaveRewardWrapper(gym.Wrapper):
             raise RuntimeError("Llama a reset() antes de step().")
         observation, reward, terminated, truncated, info = self.env.step(action)
         metrics = self.measure()
-        # Al alcanzar el límite de pasos se conserva el potencial del siguiente estado.
         next_potential = 0.0 if terminated else metrics["potential"]
-        # Solo premiar nuevos máximos con agarre en dos pasos consecutivos.
-        # El máximo también se actualiza al hacer palanca para evitar cobrar dos veces.
         progress = metrics["opening_progress"]
         advance = max(0.0, progress - self.max_progress)
         held = self.previous_grasp and metrics["opposed_grasp"]

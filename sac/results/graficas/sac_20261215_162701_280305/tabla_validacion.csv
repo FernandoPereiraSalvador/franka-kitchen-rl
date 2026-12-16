@@ -1,0 +1,2 @@
+Método,Semilla,Pasos observados / previstos,Gamma,Actor LR,Buffer,Mejor paso (val.),Éxito mejor val. (%),Éxito última val. (%),Tiempo entreno (min),Estado
+SAC,43,500000 / 500000,0.99,5e-05,200000,260000,100.0,100.0,110.54,completed

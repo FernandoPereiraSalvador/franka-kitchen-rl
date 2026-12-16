@@ -15,7 +15,7 @@ from pathlib import Path
 import torch
 import yaml
 
-from train_mejorado import ROOT, TD3, evaluate, make_env
+from train import ROOT, TD3, evaluate, make_env
 
 
 def main():

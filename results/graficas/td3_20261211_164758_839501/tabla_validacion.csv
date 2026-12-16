@@ -1,0 +1,2 @@
+Semilla,Pasos observados / previstos,Gamma,Actor LR,Buffer,Mejor paso (val.),Éxito mejor val. (%),Éxito última val. (%),Tiempo entreno (min),Estado
+42,615619 / 1000000,0.995,0.0001,200000,230000,100.0,0.0,85.73,interrupted

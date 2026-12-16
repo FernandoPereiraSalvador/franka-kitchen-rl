@@ -1,0 +1,30 @@
+{
+  "status": "interrupted",
+  "seed": 42,
+  "training_steps": 270971,
+  "training_reward": "shaping",
+  "evaluation_reward": "original_sparse",
+  "gradient_updates": 269972,
+  "training_seconds_excluding_evaluation": 1667.3199276709886,
+  "wall_seconds": 1741.4398062610003,
+  "best_validation": {
+    "training_step": 190000,
+    "stats": {
+      "mean_return": 0.0,
+      "std_return": 0.0,
+      "success_rate": 0.0,
+      "episodes": 5,
+      "mean_min_distance_m": 0.04269155485540868,
+      "mean_max_opening_progress": 0.474005621476158
+    },
+    "selection_order": [
+      "success_rate",
+      "mean_return",
+      "mean_max_opening_progress",
+      "-mean_min_distance_m"
+    ],
+    "note": "Los desempates geométricos no equivalen a resolver la tarea."
+  },
+  "test_performed": false,
+  "note": "Los archivos .pt contienen solo el actor para evaluación; no son checkpoints completos para reanudar entrenamiento."
+}

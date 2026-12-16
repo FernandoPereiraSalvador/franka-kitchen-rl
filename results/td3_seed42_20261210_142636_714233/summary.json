@@ -1,0 +1,15 @@
+{
+  "status": "completed",
+  "seed": 42,
+  "training_steps": 10000,
+  "gradient_updates": 9001,
+  "training_seconds_excluding_evaluation": 64.62332800307922,
+  "wall_seconds": 86.15168553100011,
+  "final_policy_test": {
+    "mean_return": 0.0,
+    "std_return": 0.0,
+    "success_rate": 0.0,
+    "episodes": 10
+  },
+  "note": "Los archivos .pt contienen solo el actor para evaluación; no son checkpoints completos para reanudar entrenamiento."
+}

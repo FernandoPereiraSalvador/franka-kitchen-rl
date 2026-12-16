@@ -1,0 +1,12 @@
+{
+  "training_step": 20000,
+  "stats": {
+    "mean_return": 0.0,
+    "std_return": 0.0,
+    "success_rate": 0.0,
+    "episodes": 5,
+    "bilateral_contact_episode_rate": 1.0,
+    "mean_min_distance_m": 0.0436793473429939,
+    "mean_max_opening_progress": 0.2728511979184617
+  }
+}

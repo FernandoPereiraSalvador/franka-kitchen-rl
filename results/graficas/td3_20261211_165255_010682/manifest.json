@@ -1,0 +1,64 @@
+{
+  "source": "https://github.com/4rtur1t0/Intro2AI/blob/main/practice_qlearning_2/qlearning_2_partB/plot_results_html.py",
+  "window_episodes": 50,
+  "runs": [
+    {
+      "path": "/home/fernando/Documentos/franka-kitchen-rl/results/td3_review_B_buffer_shaping_seed42_20261211_110802_352999",
+      "config": {
+        "seed": 42,
+        "device": "auto",
+        "torch_threads": 1,
+        "total_steps": 1000000,
+        "max_episode_steps": 300,
+        "start_steps": 1000,
+        "learning_starts": 1000,
+        "batch_size": 256,
+        "buffer_capacity": 200000,
+        "exploration_noise": 0.1,
+        "eval_every": 10000,
+        "loss_log_every": 100,
+        "validation_seeds": [
+          10001,
+          10002,
+          10003,
+          10004,
+          10005
+        ],
+        "test_seeds": [
+          20001,
+          20002,
+          20003,
+          20004,
+          20005,
+          20006,
+          20007,
+          20008,
+          20009,
+          20010
+        ],
+        "td3": {
+          "hidden_dim": 256,
+          "actor_lr": 0.0001,
+          "critic_lr": 0.0003,
+          "gamma": 0.995,
+          "tau": 0.005,
+          "policy_noise": 0.2,
+          "noise_clip": 0.5,
+          "policy_delay": 2
+        },
+        "experiment": "B_buffer",
+        "shaping": {
+          "enabled": true,
+          "distance_weight": 1.0,
+          "opening_weight": 2.0,
+          "distance_scale": 0.4,
+          "grasp_enabled": true,
+          "alignment_weight": 0.5
+        }
+      },
+      "last_step": 615619,
+      "status": "interrupted"
+    }
+  ],
+  "aggregation": "exact intersection; sample std across training seeds; no test data"
+}
