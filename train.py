@@ -1,9 +1,3 @@
-"""Entrenamiento y validación de TD3 para abrir el microondas de FrankaKitchen.
-
-Estructura basada en la práctica Q-learning II de Intro2AI (LunarLander).
-El actor, los dos críticos y sus actualizaciones se definen en td3.py.
-"""
-
 import argparse
 import csv
 import json
@@ -38,6 +32,8 @@ def read_config():
     parser.add_argument("--no-shaping", action="store_true")
     args = parser.parse_args()
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
+    if config.get("algorithm", "td3") != "td3" or "td3" not in config:
+        parser.error("Se requiere una configuración de TD3.")
     config.setdefault("experiment", "custom")
     config.setdefault("shaping", {"enabled": False})
     if args.no_shaping:
@@ -74,13 +70,28 @@ def read_config():
 
 
 def make_env(config, training=False, render_mode=None):
-    env = gym.make("FrankaKitchen-v1", tasks_to_complete=["microwave"],
+    task = config.get("task", "microwave")
+    if task == "light switch":
+        from light_switch import LightSwitchWrapper
+        wrapper = LightSwitchWrapper
+    elif task == "slide cabinet":
+        from light_switch import SlideCabinetWrapper
+        wrapper = SlideCabinetWrapper
+    elif task == "microwave":
+        wrapper = MicrowaveRewardWrapper
+    else:
+        raise ValueError(f"Tarea desconocida: {task}")
+    env = gym.make("FrankaKitchen-v1", tasks_to_complete=[task],
                    terminate_on_tasks_completed=True, remove_task_when_completed=True,
                    max_episode_steps=config["max_episode_steps"], render_mode=render_mode)
     shaping = config.get("shaping", {}).copy()
     shaping["enabled"] = training and shaping.get("enabled", False)
     try:
-        return MicrowaveRewardWrapper(env, gamma=config["td3"]["gamma"], **shaping)
+        env = wrapper(env, gamma=config["td3"]["gamma"], **shaping)
+        env.task_name = task
+        env.distance_key = "switch_distance_m" if task == "light switch" else "distance_to_handle_m"
+        env.progress_key = "switch_progress" if task == "light switch" else "opening_progress"
+        return env
     except Exception:
         env.close()
         raise
@@ -98,8 +109,8 @@ def evaluate(agent, env, seeds, training_step, phase):
     try:
         for episode, seed in enumerate(seeds, start=1):
             obs, info = env.reset(seed=seed)
-            distance = info["distance_to_handle_m"]
-            opening = info["opening_progress"]
+            distance = info[env.distance_key]
+            opening = info[env.progress_key]
             total = placement = 0.0
             steps = contacts = 0
             success = False
@@ -108,11 +119,12 @@ def evaluate(agent, env, seeds, training_step, phase):
                 obs, _, terminated, truncated, info = env.step(action)
                 steps += 1
                 total += info["original_reward"]
-                distance = min(distance, info["distance_to_handle_m"])
-                opening = max(opening, info["opening_progress"])
-                contacts += info["bilateral_contact"]
-                placement = max(placement, info["grip_placement_score"])
-                success = success or "microwave" in info["episode_task_completions"]
+                distance = min(distance, info[env.distance_key])
+                opening = max(opening, info[env.progress_key])
+                if env.task_name == "microwave":
+                    contacts += info["bilateral_contact"]
+                    placement = max(placement, info["grip_placement_score"])
+                success = success or env.task_name in info["episode_task_completions"]
                 if terminated or truncated:
                     break
             rows.append({
@@ -120,25 +132,29 @@ def evaluate(agent, env, seeds, training_step, phase):
                 "seed": seed, "return": total, "steps": steps, "success": int(success),
                 "terminated": int(terminated), "truncated": int(truncated),
                 "min_distance_m": distance, "max_opening_progress": opening,
-                "bilateral_contact_steps": contacts, "max_grip_placement": placement,
             })
+            if env.task_name == "microwave":
+                rows[-1].update(bilateral_contact_steps=contacts, max_grip_placement=placement)
     finally:
         agent.actor.train(previous_mode)
 
     returns = [row["return"] for row in rows]
-    return rows, {
+    stats = {
         "mean_return": float(np.mean(returns)),
         "std_return": float(np.std(returns, ddof=1)) if len(rows) > 1 else 0.0,
         "success_rate": float(np.mean([r["success"] for r in rows])),
         "episodes": len(rows),
-        "bilateral_contact_episode_rate": float(np.mean([r["bilateral_contact_steps"] > 0 for r in rows])),
         "mean_min_distance_m": float(np.mean([r["min_distance_m"] for r in rows])),
         "mean_max_opening_progress": float(np.mean([r["max_opening_progress"] for r in rows])),
     }
 
 
+    if env.task_name == "microwave":
+        stats["bilateral_contact_episode_rate"] = float(np.mean([r["bilateral_contact_steps"] > 0 for r in rows]))
+    return rows, stats
+
+
 def selection_key(stats):
-    # En caso de empate, priorizamos mayor apertura y menor distancia.
     return (stats["success_rate"], stats["mean_return"],
             round(stats["mean_max_opening_progress"], 4),
             -round(stats["mean_min_distance_m"], 4))
@@ -155,11 +171,13 @@ def validate(agent, env, seeds, step, folder, writer, best):
     writer.writerows(row.values() for row in rows)
     agent.save_actor(folder / "checkpoints" / f"actor_step_{step:09d}.pt")
     agent.save_actor(folder / "actor_latest.pt")
+    contact = ""
+    if env.task_name == "microwave":
+        contact = f" | Contacto bilateral: {stats['bilateral_contact_episode_rate']:.1%}"
     print(f"[validation] Paso {step} | Retorno: {stats['mean_return']:.3f} "
           f"± {stats['std_return']:.3f} | Éxito: {stats['success_rate']:.1%} | "
           f"Distancia: {100*stats['mean_min_distance_m']:.1f} cm | "
-          f"Apertura: {stats['mean_max_opening_progress']:.1%} | "
-          f"Contacto bilateral: {stats['bilateral_contact_episode_rate']:.1%}", flush=True)
+          f"Progreso: {stats['mean_max_opening_progress']:.1%}{contact}", flush=True)
     if best is None or selection_key(stats) > selection_key(best["stats"]):
         best = {"training_step": step, "stats": stats}
         agent.save_actor(folder / "actor_best.pt")
@@ -189,14 +207,13 @@ def train(agent, env, eval_env, config, folder, train_csv, eval_csv, loss_csv):
             episode += 1
             obs, info = env.reset(seed=seed if episode == 1 else None)
             state = get_state(obs)
-            distance = info["distance_to_handle_m"]
-            opening = info["opening_progress"]
+            distance = info[env.distance_key]
+            opening = info[env.progress_key]
             total = learning = shaping = 0.0
             success = False
 
             while step < budget:
                 tick = time.perf_counter()
-                # Primero exploramos al azar. Después añadimos ruido a la acción del actor.
                 if step < config["start_steps"]:
                     action = env.action_space.sample()
                 else:
@@ -210,9 +227,9 @@ def train(agent, env, eval_env, config, folder, train_csv, eval_csv, loss_csv):
                 total += info["original_reward"]
                 learning += float(reward)
                 shaping += info["shaping_reward"]
-                distance = min(distance, info["distance_to_handle_m"])
-                opening = max(opening, info["opening_progress"])
-                success = success or "microwave" in info["episode_task_completions"]
+                distance = min(distance, info[env.distance_key])
+                opening = max(opening, info[env.progress_key])
+                success = success or env.task_name in info["episode_task_completions"]
 
                 if step >= config["learning_starts"]:
                     losses = agent.train(buffer, batch_size=config["batch_size"])
@@ -267,7 +284,12 @@ def main():
     torch.set_num_threads(config["torch_threads"])
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
     mode = "shaping" if config["shaping"].get("enabled") else "original"
-    folder = ROOT / "results" / f"td3_review_{config['experiment']}_{mode}_seed{seed}_{stamp}"
+    task = config.get("task", "microwave")
+    print(f"Tarea: {task}")
+    base = ROOT / "results"
+    if task in ("light switch", "slide cabinet"):
+        base = base / task.replace(" ", "_")
+    folder = base / f"td3_review_{config['experiment']}_{mode}_seed{seed}_{stamp}"
     folder.mkdir(parents=True)
     (folder / "config.yaml").write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8")
 
@@ -288,7 +310,7 @@ def main():
         rewards = {"training_reward": mode, "evaluation_reward": "original_sparse"}
         packages = ("torch", "numpy", "gymnasium", "gymnasium-robotics", "mujoco", "PyYAML")
         save_json(folder / "metadata.json", {
-            **rewards, "environment": "FrankaKitchen-v1", "task": "microwave",
+            **rewards, "environment": "FrankaKitchen-v1", "task": task,
             "shaping": config["shaping"], "state_dim": state_dim, "action_dim": action_dim,
             "device": str(agent.device), "python": platform.python_version(),
             "platform": platform.platform(), "packages": {name: version(name) for name in packages},
