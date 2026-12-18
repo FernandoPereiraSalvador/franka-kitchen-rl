@@ -1,0 +1,25 @@
+# 1. Preparar la terminal
+cd ~/Documentos/franka-kitchen-rl
+source .venv/bin/activate
+export PYTHONPATH="$PWD:$PWD/td3${PYTHONPATH:+:$PYTHONPATH}"
+
+# 2. Elige un modelo para verlo (semilla 43 · 10/10 en test).
+# Para evaluar sin ventana, añade --headless al final de la línea.
+
+# Interruptor · TD3 · paso 100 000
+python3 ver_politica.py --run results/light_switch/td3_review_light_switch_shaping_seed43_20261216_142658_717333 --checkpoint actor_best.pt --split test
+
+# Interruptor · SAC · paso 90 000
+python3 sac/ver_politica.py --algo sac --run sac/results/light_switch/sac_review_light_switch_shaping_seed43_20261215_153835_129144 --checkpoint actor_best.pt --split test
+
+# Armario · TD3 · paso 100 000
+python3 ver_politica.py --run results/slide_cabinet/td3_review_slide_cabinet_shaping_seed43_20261216_144727_162371 --checkpoint checkpoints/actor_step_000100000.pt --split test
+
+# Armario · SAC · paso 80 000
+python3 sac/ver_politica.py --algo sac --run sac/results/slide_cabinet/sac_review_slide_cabinet_shaping_seed43_20261216_101256_220015 --checkpoint checkpoints/actor_step_000080000.pt --split test
+
+# Microondas · TD3 · paso 60 000
+python3 ver_politica.py --run results/td3_review_B_buffer_shaping_seed43_20261218_211924_283688 --checkpoint checkpoints/actor_step_000060000.pt --split test
+
+# Microondas · SAC · paso 80 000
+python3 sac/ver_politica.py --algo sac --run sac/results/sac_review_microwave_grip_shaping_seed43_20261214_185420_481139 --checkpoint checkpoints/actor_step_000080000.pt --split test
