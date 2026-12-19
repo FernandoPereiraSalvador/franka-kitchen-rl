@@ -1,0 +1,4 @@
+metodo,n_entrenamientos,retorno,retorno_dt_entre_semillas,exito_pct,exito_pct_dt_entre_semillas,pasos_por_episodio,pasos_por_episodio_dt_entre_semillas,segundos_entrenamiento,segundos_entrenamiento_dt_entre_semillas
+Azar,0,0.0,,0.0,,300.0,,0.0,
+TD3,3,0.3333333333333333,0.5773502691896258,33.333333333333336,57.735026918962575,231.26666666666665,119.04962550690082,721.6280091309573,43.85666125996428
+SAC,3,1.0,0.0,100.0,0.0,37.766666666666666,7.8945128623198375,1209.7287231079606,51.58041092768628

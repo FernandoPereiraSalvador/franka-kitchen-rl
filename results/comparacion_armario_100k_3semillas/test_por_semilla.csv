@@ -1,0 +1,8 @@
+metodo,semilla,paso_elegido,retorno,desv_episodios,exito_pct,pasos_por_episodio,segundos_entrenamiento,primer_80_pct,ejecucion
+Azar,,,0.0,0.0,0.0,300.0,0,,azar
+TD3,43,100000,1.0,0.0,100.0,38.0,510.9087213456005,100000,td3_review_slide_cabinet_shaping_seed43_20261216_144727_162371
+TD3,44,90000,1.0,0.0,100.0,139.3,639.2947342702391,60000,td3_review_slide_cabinet_shaping_seed44_20261218_202652_441919
+TD3,45,90000,0.0,0.0,0.0,300.0,748.2142958818004,sin alcanzar,td3_review_slide_cabinet_shaping_seed45_20261218_213258_921807
+SAC,43,80000,1.0,0.0,100.0,31.0,1068.659127909993,60000,sac_review_slide_cabinet_shaping_seed43_20261216_101256_220015
+SAC,44,50000,1.0,0.0,100.0,35.0,1173.8123890237475,40000,sac_review_slide_cabinet_shaping_seed44_20261218_203805_241378
+SAC,45,70000,1.0,0.0,100.0,31.0,1114.872456371595,60000,sac_review_slide_cabinet_shaping_seed45_20261218_214559_070339

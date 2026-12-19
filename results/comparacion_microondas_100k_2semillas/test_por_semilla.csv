@@ -1,0 +1,6 @@
+metodo,semilla,paso_elegido,retorno,desv_episodios,exito_pct,pasos_por_episodio,segundos_entrenamiento,primer_80_pct,ejecucion
+Azar,,,0.0,0.0,0.0,300.0,0,,azar
+TD3,42,10000,0.0,0.0,0.0,300.0,671.6854402449892,sin alcanzar,td3_review_B_buffer_shaping_seed42_20261211_110802_352999
+TD3,43,60000,1.0,0.0,100.0,93.8,753.8595688217538,50000,td3_review_B_buffer_shaping_seed43_20261218_211924_283688
+SAC,42,90000,1.0,0.0,100.0,31.4,1235.671610838428,50000,sac_review_microwave_grip_shaping_seed42_20261218_205820_094882
+SAC,43,80000,1.0,0.0,100.0,46.6,1243.187481951979,60000,sac_review_microwave_grip_shaping_seed43_20261214_185420_481139

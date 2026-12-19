@@ -1,0 +1,8 @@
+metodo,semilla,paso_elegido,retorno,desv_episodios,exito_pct,pasos_por_episodio,segundos_entrenamiento,primer_80_pct,ejecucion
+Azar,,,0.0,0.0,0.0,300.0,0,,azar
+TD3,43,100000,1.0,0.0,100.0,48.6,507.8812923277692,100000,td3_review_light_switch_shaping_seed43_20261216_142658_717333
+TD3,44,60000,0.9,0.31622776601683794,90.0,94.8,713.8679745433965,60000,td3_review_light_switch_shaping_seed44_20261218_132304_969531
+TD3,45,80000,0.0,0.0,0.0,300.0,677.535671268859,sin alcanzar,td3_review_light_switch_shaping_seed45_20261218_133545_948705
+SAC,43,90000,1.0,0.0,100.0,27.0,1076.0977368489694,90000,sac_review_light_switch_shaping_seed43_20261215_153835_129144
+SAC,44,90000,1.0,0.0,100.0,30.0,1200.4147503781824,60000,sac_review_light_switch_shaping_seed44_20261218_134749_022823
+SAC,45,40000,1.0,0.0,100.0,67.3,1248.19564164051,40000,sac_review_light_switch_shaping_seed45_20261218_140823_577389

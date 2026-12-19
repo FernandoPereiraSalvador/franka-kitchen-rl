@@ -1,0 +1,26 @@
+{
+  "algorithm": "sac",
+  "checkpoint": "/home/fernando/Documentos/franka-kitchen-rl/sac/results/slide_cabinet/sac_review_slide_cabinet_shaping_seed43_20261216_101256_220015/checkpoints/actor_step_000080000.pt",
+  "sha256": "4b1fa2cf4289455dafbeec14f177b2ed7f9c7fdb2988141ed0a1c2333c9524de",
+  "split": "test",
+  "seeds": [
+    20001,
+    20002,
+    20003,
+    20004,
+    20005,
+    20006,
+    20007,
+    20008,
+    20009,
+    20010
+  ],
+  "stats": {
+    "mean_return": 1.0,
+    "std_return": 0.0,
+    "success_rate": 1.0,
+    "episodes": 10,
+    "mean_min_distance_m": 0.09140526878592767,
+    "mean_max_opening_progress": 0.38573895490930743
+  }
+}

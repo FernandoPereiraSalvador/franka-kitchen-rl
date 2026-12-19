@@ -1,0 +1,46 @@
+algorithm: td3
+task: light switch
+experiment: luz_exploration_noise_0_05
+seed: 43
+device: auto
+torch_threads: 1
+total_steps: 100000
+max_episode_steps: 300
+start_steps: 1000
+learning_starts: 1000
+batch_size: 256
+buffer_capacity: 200000
+eval_every: 10000
+loss_log_every: 100
+validation_seeds:
+- 10001
+- 10002
+- 10003
+- 10004
+- 10005
+test_seeds:
+- 20001
+- 20002
+- 20003
+- 20004
+- 20005
+- 20006
+- 20007
+- 20008
+- 20009
+- 20010
+shaping:
+  enabled: true
+  distance_weight: 0.25
+  progress_weight: 0.55
+  distance_scale: 0.4
+exploration_noise: 0.05
+td3:
+  hidden_dim: 256
+  actor_lr: 0.0001
+  critic_lr: 0.0003
+  gamma: 0.99
+  tau: 0.005
+  policy_noise: 0.2
+  noise_clip: 0.5
+  policy_delay: 2

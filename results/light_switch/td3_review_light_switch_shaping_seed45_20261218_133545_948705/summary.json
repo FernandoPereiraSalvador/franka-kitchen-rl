@@ -1,0 +1,22 @@
+{
+  "status": "completed",
+  "seed": 45,
+  "training_steps": 100000,
+  "gradient_updates": 99001,
+  "training_seconds_excluding_evaluation": 677.535671268859,
+  "wall_seconds": 711.4963314649995,
+  "best_validation": {
+    "training_step": 80000,
+    "stats": {
+      "mean_return": 0.0,
+      "std_return": 0.0,
+      "success_rate": 0.0,
+      "episodes": 5,
+      "mean_min_distance_m": 0.07423528672836757,
+      "mean_max_opening_progress": 0.0
+    }
+  },
+  "test_performed": false,
+  "training_reward": "shaping",
+  "evaluation_reward": "original_sparse"
+}

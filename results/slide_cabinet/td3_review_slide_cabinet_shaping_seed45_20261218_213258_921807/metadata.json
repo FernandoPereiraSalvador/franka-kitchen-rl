@@ -1,0 +1,26 @@
+{
+  "training_reward": "shaping",
+  "evaluation_reward": "original_sparse",
+  "environment": "FrankaKitchen-v1",
+  "task": "slide cabinet",
+  "shaping": {
+    "enabled": true,
+    "distance_weight": 0.25,
+    "progress_weight": 0.55,
+    "distance_scale": 0.4
+  },
+  "state_dim": 59,
+  "action_dim": 9,
+  "device": "cuda",
+  "python": "3.13.18",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "packages": {
+    "torch": "2.15.0",
+    "numpy": "2.5.5",
+    "gymnasium": "1.4.0",
+    "gymnasium-robotics": "1.4.2",
+    "mujoco": "4.1.0",
+    "PyYAML": "6.0.4"
+  },
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

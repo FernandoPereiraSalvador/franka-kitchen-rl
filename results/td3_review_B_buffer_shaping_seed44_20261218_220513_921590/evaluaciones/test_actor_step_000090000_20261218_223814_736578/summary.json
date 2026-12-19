@@ -1,0 +1,26 @@
+{
+  "checkpoint": "/home/fernando/Documentos/franka-kitchen-rl/results/td3_review_B_buffer_shaping_seed44_20261218_220513_921590/checkpoints/actor_step_000090000.pt",
+  "sha256": "94d9697bcd622dd43abf05d7d909506917f5b8a687eb167ad2afd5714f9d6890",
+  "split": "test",
+  "seeds": [
+    20001,
+    20002,
+    20003,
+    20004,
+    20005,
+    20006,
+    20007,
+    20008,
+    20009,
+    20010
+  ],
+  "stats": {
+    "mean_return": 0.0,
+    "std_return": 0.0,
+    "success_rate": 0.0,
+    "episodes": 10,
+    "mean_min_distance_m": 0.01402101777486763,
+    "mean_max_opening_progress": 0.36670874868893166,
+    "bilateral_contact_episode_rate": 1.0
+  }
+}

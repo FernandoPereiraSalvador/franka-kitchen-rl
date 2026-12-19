@@ -1,0 +1,25 @@
+{
+  "checkpoint": "/home/fernando/Documentos/franka-kitchen-rl/results/light_switch/td3_review_light_switch_shaping_seed44_20261218_132304_969531/actor_best.pt",
+  "sha256": "4d39a544a802a0d365115d2c7a8d3415f8e8a550b7c3a5bb5486aabff562baf5",
+  "split": "test",
+  "seeds": [
+    20001,
+    20002,
+    20003,
+    20004,
+    20005,
+    20006,
+    20007,
+    20008,
+    20009,
+    20010
+  ],
+  "stats": {
+    "mean_return": 0.9,
+    "std_return": 0.31622776601683794,
+    "success_rate": 0.9,
+    "episodes": 10,
+    "mean_min_distance_m": 0.06188503916347425,
+    "mean_max_opening_progress": 0.5734352503443876
+  }
+}

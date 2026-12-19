@@ -1,0 +1,4 @@
+metodo,semilla,paso_elegido,retorno,desv_episodios,exito_pct,pasos_por_episodio,segundos_entrenamiento,primer_80_pct,ejecucion
+Azar,,,0.0,0.0,0.0,300.0,0,,azar
+TD3,43,100000,1.0,0.0,100.0,48.6,507.8812923277692,100000,td3_review_light_switch_shaping_seed43_20261216_142658_717333
+SAC,43,90000,1.0,0.0,100.0,27.0,1076.0977368489694,90000,sac_review_light_switch_shaping_seed43_20261215_153835_129144
